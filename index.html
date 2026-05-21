@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>腦波調頻音樂 Q&A｜雙耳波差技術入門</title>
+<style>
+/* ═══════════════════════════════
+   FONTS & RESET
+═══════════════════════════════ */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600;700&family=Noto+Sans+TC:wght@300;400;500&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+
+/* ═══════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════ */
+:root {
+  --cream:       #f9f5ee;
+  --parchment:   #f2ebe0;
+  --warm-white:  #fefcf8;
+  --sage-pale:   #e8f0e9;
+  --sage:        #8aab8e;
+  --sage-mid:    #6a9470;
+  --forest:      #3a6642;
+  --deep-forest: #254a2e;
+  --gold-pale:   #faf3e0;
+  --gold-light:  #e8d49a;
+  --gold:        #c8a84b;
+  --gold-dark:   #a07f28;
+  --text-ink:    #2c3830;
+  --text-body:   #4a5e4d;
+  --text-muted:  #7a8f7e;
+  --border:      #ddd5c4;
+  --border-soft: #ede7da;
+  --shadow-sm:   0 2px 8px rgba(60,90,65,.07);
+  --shadow-md:   0 4px 20px rgba(60,90,65,.10);
+  --shadow-lg:   0 8px 32px rgba(60,90,65,.13);
+  --radius-sm:   8px;
+  --radius-md:   14px;
+  --radius-lg:   20px;
+  --radius-xl:   28px;
+}
+
+/* ═══════════════════════════════
+   BASE
+═══════════════════════════════ */
+body {
+  font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  background: var(--cream);
+  color: var(--text-ink);
+  line-height: 1.85;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Paper texture overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ═══════════════════════════════
+   NOTICE BAR (非醫療)
+═══════════════════════════════ */
+.notice-bar {
+  position: relative;
+  z-index: 10;
+  background: linear-gradient(90deg, var(--gold-pale), #fdf8ec, var(--gold-pale));
+  border-bottom: 1px solid var(--gold-light);
+  text-align: center;
+  padding: 9px 16px;
+  font-size: 12px;
+  color: var(--text-body);
+  letter-spacing: .04em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.notice-bar .icon { font-size: 13px; }
+.notice-bar strong { color: var(--forest); }
+
+/* ═══════════════════════════════
+   NAV PILLS
+═══════════════════════════════ */
+.nav-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(249,245,238,.93);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-soft);
+}
+.nav-scroll {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-scroll::-webkit-scrollbar { display: none; }
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 13px;
+  border-radius: 30px;
+  border: 1px solid var(--border);
+  background: var(--warm-white);
+  color: var(--text-body);
+  font-size: 12.5px;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: all .18s ease;
+  flex-shrink: 0;
+}
+.nav-pill:hover {
+  background: var(--forest);
+  color: #fff;
+  border-color: var(--forest);
+  transform: translateY(-1px);
+}
+
+/* ═══════════════════════════════
+   HERO HEADER
+═══════════════════════════════ */
+.hero {
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(165deg, var(--deep-forest) 0%, var(--forest) 45%, #527a58 80%, #6b9472 100%);
+  overflow: hidden;
+  padding: 52px 24px 56px;
+  text-align: center;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -80px;
+  width: 280px; height: 280px;
+  background: radial-gradient(circle, rgba(200,168,75,.22) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -40px; left: -60px;
+  width: 220px; height: 220px;
+  background: radial-gradient(circle, rgba(255,255,255,.06) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+/* Decorative wave rings */
+.hero-rings {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.hero-ring {
+  position: absolute;
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: pulse-ring 4s ease-in-out infinite;
+}
+.hero-ring:nth-child(1) { width: 260px; height: 260px; animation-delay: 0s; }
+.hero-ring:nth-child(2) { width: 360px; height: 360px; animation-delay: .8s; }
+.hero-ring:nth-child(3) { width: 460px; height: 460px; animation-delay: 1.6s; }
+
+@keyframes pulse-ring {
+  0%, 100% { opacity: .4; transform: translate(-50%,-50%) scale(1); }
+  50% { opacity: .15; transform: translate(-50%,-50%) scale(1.03); }
+}
+
+.hero-content { position: relative; z-index: 2; }
+.hero-badge {
+  display: inline-block;
+  border: 1px solid rgba(200,168,75,.5);
+  background: rgba(200,168,75,.15);
+  color: var(--gold-light);
+  font-size: 11px;
+  letter-spacing: .18em;
+  padding: 4px 16px;
+  border-radius: 30px;
+  margin-bottom: 18px;
+  font-weight: 500;
+}
+.hero h1 {
+  font-family: 'Noto Serif TC', serif;
+  font-size: clamp(22px, 6vw, 30px);
+  font-weight: 600;
+  color: #fff;
+  line-height: 1.55;
+  margin-bottom: 14px;
+  letter-spacing: .04em;
+}
+.hero p {
+  font-size: 14px;
+  color: rgba(255,255,255,.72);
+  max-width: 340px;
+  margin: 0 auto 24px;
+  line-height: 1.7;
+}
+.hero-cta-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ═══════════════════════════════
+   LAYOUT
+═══════════════════════════════ */
+.container {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 0 18px;
+  position: relative;
+  z-index: 1;
+}
+
+.section {
+  padding: 40px 0 0;
+}
+
+.section-header {
+  margin-bottom: 22px;
+}
+.section-eyebrow {
+  font-size: 11px;
+  letter-spacing: .18em;
+  font-weight: 500;
+  color: var(--sage-mid);
+  text-transform: uppercase;
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-eyebrow::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--sage-pale), transparent);
+}
+.section-title {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--deep-forest);
+  line-height: 1.4;
+}
+
+/* ═══════════════════════════════
+   CARD BASE
+═══════════════════════════════ */
+.card {
+  background: var(--warm-white);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow .2s, transform .15s;
+}
+.card:hover { box-shadow: var(--shadow-md); }
+
+/* ═══════════════════════════════
+   TECH EXPLANATION
+═══════════════════════════════ */
+.tech-card {
+  padding: 24px 22px;
+  margin-bottom: 14px;
+}
+.tech-card-title {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--forest);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tc-icon {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, var(--forest), var(--sage-mid));
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.tech-card p {
+  font-size: 14.5px;
+  color: var(--text-body);
+  line-height: 1.9;
+}
+
+/* Binaural demo */
+.binaural-demo {
+  display: grid;
+  grid-template-columns: 1fr 28px 1fr 28px 1fr;
+  align-items: center;
+  gap: 6px;
+  margin: 18px 0;
+  background: linear-gradient(135deg, var(--sage-pale) 0%, var(--gold-pale) 100%);
+  border-radius: var(--radius-md);
+  padding: 18px 14px;
+}
+.bd-box {
+  background: var(--warm-white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 6px;
+  text-align: center;
+}
+.bd-freq { font-size: 19px; font-weight: 700; color: var(--deep-forest); }
+.bd-label { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+.bd-op { text-align: center; font-size: 18px; color: var(--sage-mid); font-weight: 300; }
+.bd-result {
+  background: linear-gradient(135deg, var(--forest), var(--sage-mid));
+  border-radius: 10px;
+  padding: 12px 6px;
+  text-align: center;
+}
+.bd-result .bd-freq { color: var(--gold-light); }
+.bd-result .bd-label { color: rgba(255,255,255,.7); }
+
+/* ═══════════════════════════════
+   WAVE TABLE
+═══════════════════════════════ */
+.wave-wrap {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 10px;
+}
+.wave-table { width: 100%; border-collapse: collapse; }
+.wave-table thead tr {
+  background: linear-gradient(90deg, var(--deep-forest), var(--forest));
+}
+.wave-table th {
+  padding: 12px 14px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgba(255,255,255,.9);
+  text-align: left;
+  letter-spacing: .05em;
+}
+.wave-table tbody tr {
+  border-bottom: 1px solid var(--border-soft);
+  transition: background .15s;
+}
+.wave-table tbody tr:last-child { border-bottom: none; }
+.wave-table tbody tr:nth-child(odd) { background: var(--warm-white); }
+.wave-table tbody tr:nth-child(even) { background: var(--parchment); }
+.wave-table tbody tr:hover { background: var(--sage-pale); }
+.wave-table td { padding: 12px 14px; font-size: 13.5px; color: var(--text-body); vertical-align: top; }
+.wave-name { font-weight: 700; font-size: 15px; display: block; }
+.wave-hz { font-size: 11px; color: var(--text-muted); }
+.wn-delta { color: #4e7db5; }
+.wn-theta { color: #7b5ea8; }
+.wn-alpha { color: var(--sage-mid); }
+.wn-beta  { color: #c07a35; }
+.wn-gamma { color: #b84545; }
+
+.wave-note {
+  background: var(--gold-pale);
+  border: 1px solid var(--gold-light);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  border-top: none;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--text-body);
+  line-height: 1.7;
+}
+
+/* ═══════════════════════════════
+   SCENARIO CARDS
+═══════════════════════════════ */
+.scenario-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.sc-card {
+  background: var(--warm-white);
+  border: 1.5px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all .2s ease;
+  box-shadow: var(--shadow-sm);
+}
+.sc-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.sc-card.sc-active {
+  border-color: var(--forest);
+  box-shadow: 0 4px 20px rgba(58,102,66,.18);
+}
+.sc-header {
+  padding: 18px 20px 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.sc-emoji {
+  width: 50px; height: 50px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+.sc-head-text h3 {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--deep-forest);
+  margin-bottom: 3px;
+}
+.sc-head-text p { font-size: 13px; color: var(--text-muted); }
+.sc-chevron {
+  margin-left: auto;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--sage-pale);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--forest);
+  font-size: 13px;
+  transition: transform .25s, background .2s;
+  flex-shrink: 0;
+}
+.sc-card.sc-active .sc-chevron {
+  transform: rotate(180deg);
+  background: var(--forest);
+  color: white;
+}
+
+.sc-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .38s cubic-bezier(.4,0,.2,1);
+}
+.sc-body-inner {
+  margin: 0 20px;
+  padding: 14px 0 18px;
+  border-top: 1px solid var(--border-soft);
+}
+.sc-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+  align-items: flex-start;
+}
+.sc-tag {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.sc-tag-wave { background: var(--sage-pale); color: var(--forest); }
+.sc-tag-time { background: var(--gold-pale); color: var(--gold-dark); }
+.sc-tag-safe { background: #fff3ec; color: #9a5a30; }
+.sc-val { font-size: 14px; color: var(--text-body); line-height: 1.75; }
+.wave-chip {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0 2px;
+}
+
+/* ═══════════════════════════════
+   LINE STEPS
+═══════════════════════════════ */
+.line-steps-wrap {
+  background: var(--warm-white);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  padding: 28px 24px;
+  box-shadow: var(--shadow-sm);
+}
+.line-steps { position: relative; }
+.line-steps::before {
+  content: '';
+  position: absolute;
+  left: 19px; top: 22px; bottom: 22px;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--sage-light, #b8cfb9), var(--gold-light));
+}
+.ls-item {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  padding: 10px 0;
+  position: relative;
+}
+.ls-num {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--warm-white);
+  border: 2px solid var(--sage);
+  color: var(--forest);
+  font-weight: 700;
+  font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 0 0 5px var(--cream);
+}
+.ls-content h4 {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-ink);
+  margin-bottom: 3px;
+  padding-top: 8px;
+}
+.ls-content p {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.75;
+}
+
+.cta-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+
+/* ═══════════════════════════════
+   FAQ
+═══════════════════════════════ */
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.faq-item {
+  background: var(--warm-white);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: box-shadow .18s;
+}
+.faq-item:hover { box-shadow: var(--shadow-sm); }
+.faq-btn {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 15px 18px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--text-ink);
+  line-height: 1.5;
+}
+.faq-btn:focus-visible { outline: 2px solid var(--sage); outline-offset: -2px; }
+.faq-q-num {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--sage-pale);
+  color: var(--sage-mid);
+  font-size: 11px;
+  font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.faq-item.faq-open .faq-q-num {
+  background: var(--forest);
+  color: white;
+}
+.faq-q-text { flex: 1; }
+.faq-toggle {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--parchment);
+  color: var(--text-muted);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  line-height: 1;
+  transition: transform .25s, background .18s, color .18s;
+  flex-shrink: 0;
+  font-weight: 300;
+}
+.faq-item.faq-open .faq-toggle {
+  transform: rotate(45deg);
+  background: var(--forest);
+  color: white;
+}
+.faq-answer {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .38s cubic-bezier(.4,0,.2,1);
+}
+.faq-answer-inner {
+  padding: 14px 18px 18px;
+  margin: 0 18px;
+  border-top: 1px solid var(--border-soft);
+  font-size: 14px;
+  color: var(--text-body);
+  line-height: 1.9;
+}
+.faq-answer-inner strong { color: var(--forest); }
+.faq-answer-inner .inline-tag {
+  display: inline-block;
+  background: var(--sage-pale);
+  color: var(--forest);
+  font-size: 12px;
+  padding: 1px 8px;
+  border-radius: 4px;
+  margin: 0 2px;
+  font-weight: 500;
+}
+.faq-caution {
+  background: #fff7ed;
+  border-left: 3px solid #e09050;
+  border-radius: 0 6px 6px 0;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #7a5025;
+  margin-top: 10px;
+  line-height: 1.75;
+}
+.faq-safe {
+  background: var(--sage-pale);
+  border-left: 3px solid var(--sage);
+  border-radius: 0 6px 6px 0;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--forest);
+  margin-top: 10px;
+  line-height: 1.75;
+}
+
+/* ═══════════════════════════════
+   BUTTONS
+═══════════════════════════════ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 20px;
+  border-radius: 10px;
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform .15s, box-shadow .15s, opacity .15s;
+  white-space: nowrap;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: 0 5px 18px rgba(0,0,0,.12); }
+.btn:active { transform: translateY(0); }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--deep-forest), var(--forest));
+  color: #fff;
+}
+.btn-outline {
+  background: white;
+  color: var(--forest);
+  border: 1.5px solid var(--border);
+}
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  color: #fff;
+}
+.btn-sm { padding: 8px 14px; font-size: 13px; }
+
+/* ═══════════════════════════════
+   TOAST
+═══════════════════════════════ */
+#toast {
+  position: fixed;
+  bottom: 72px;
+  left: 50%;
+  transform: translateX(-50%) translateY(12px);
+  background: var(--deep-forest);
+  color: white;
+  padding: 10px 24px;
+  border-radius: 30px;
+  font-size: 13.5px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .28s, transform .28s;
+  z-index: 999;
+  white-space: nowrap;
+  box-shadow: var(--shadow-lg);
+}
+#toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ═══════════════════════════════
+   DISCLAIMER
+═══════════════════════════════ */
+.disclaimer-section {
+  margin-top: 48px;
+  background: linear-gradient(135deg, var(--gold-pale) 0%, var(--parchment) 100%);
+  border-top: 2px solid var(--gold-light);
+  padding: 28px 24px;
+}
+.disclaimer-inner {
+  max-width: 700px;
+  margin: 0 auto;
+}
+.disclaimer-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-body);
+  letter-spacing: .06em;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.disclaimer-body {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 2;
+}
+
+/* ═══════════════════════════════
+   FOOTER
+═══════════════════════════════ */
+footer {
+  background: var(--deep-forest);
+  color: rgba(255,255,255,.5);
+  text-align: center;
+  padding: 20px;
+  font-size: 12px;
+  letter-spacing: .04em;
+}
+footer a { color: rgba(255,255,255,.5); }
+
+/* ═══════════════════════════════
+   ANIMATIONS
+═══════════════════════════════ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.anim-1 { animation: fadeUp .55s ease both; }
+.anim-2 { animation: fadeUp .55s .1s ease both; }
+.anim-3 { animation: fadeUp .55s .2s ease both; }
+.anim-4 { animation: fadeUp .55s .3s ease both; }
+
+/* ═══════════════════════════════
+   SPACING
+═══════════════════════════════ */
+.mb-0 { margin-bottom: 0; }
+.mt-16 { margin-top: 16px; }
+.mt-20 { margin-top: 20px; }
+.pb-40 { padding-bottom: 40px; }
+
+/* ═══════════════════════════════
+   TABLET+
+═══════════════════════════════ */
+@media (min-width: 540px) {
+  .scenario-grid { display: grid; grid-template-columns: 1fr 1fr; }
+  .scenario-grid .sc-card:last-child { grid-column: 1 / -1; }
+  .binaural-demo { padding: 22px 20px; gap: 10px; }
+}
+</style>
+</head>
+<body>
+
+<!-- 非醫療提醒條 -->
+<div class="notice-bar">
+  <span class="icon">⚠️</span>
+  <span><strong>非醫療用途</strong>｜本頁面為身心放鬆輔助參考，不構成醫療建議、診斷或治療</span>
+</div>
+
+<!-- 快速導覽 -->
+<nav class="nav-wrap" aria-label="頁面導覽">
+  <div class="nav-scroll">
+    <a class="nav-pill" href="#tech">🧠 技術說明</a>
+    <a class="nav-pill" href="#wavetable">📊 腦波頻段</a>
+    <a class="nav-pill" href="#scenarios">🌿 情境推薦</a>
+    <a class="nav-pill" href="#line-flow">💬 LINE 使用</a>
+    <a class="nav-pill" href="#faq">❓ 常見問題</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<header class="hero">
+  <div class="hero-rings">
+    <div class="hero-ring"></div>
+    <div class="hero-ring"></div>
+    <div class="hero-ring"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge anim-1">BINAURAL BEATS 雙耳波差技術</div>
+    <h1 class="anim-2">腦波調頻音樂 Q&A<br>入門說明</h1>
+    <p class="anim-3">用聽覺節律，陪伴你進入更安定的狀態<br>了解原理，找到最適合自己的聆聽方式</p>
+    <div class="hero-cta-row anim-4">
+      <a class="btn btn-gold" href="#scenarios">選擇我的情境</a>
+      <a class="btn btn-outline" href="#faq" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3);">查看常見問題</a>
+    </div>
+  </div>
+</header>
+
+<!-- ───────────────────── MAIN ───────────────────── -->
+<main>
+<div class="container">
+
+  <!-- ★ 技術說明 -->
+  <section class="section" id="tech">
+    <div class="section-header">
+      <div class="section-eyebrow">技術介紹</div>
+      <h2 class="section-title">什麼是腦波調頻音樂？</h2>
+    </div>
+
+    <div class="card tech-card">
+      <div class="tech-card-title">
+        <div class="tc-icon">🎵</div>
+        腦波調頻音樂
+      </div>
+      <p>腦波調頻音樂是將特定聽覺頻率與節律設計融入音樂中，透過聲音引導聽覺感知，輔助使用者更容易進入放鬆、安定或專注等不同身心狀態的音頻體驗。它不是治療，而是一種<strong>聽覺節律引導工具</strong>，適合作為日常自我照顧的一部分。</p>
+    </div>
+
+    <div class="card tech-card">
+      <div class="tech-card-title">
+        <div class="tc-icon">👂</div>
+        雙耳波差技術（Binaural Beats）
+      </div>
+      <p>當左右耳各自聽到<strong>兩個略有差異的純音頻率</strong>時，大腦會自動感知兩者之間的差值節律，這個現象就叫做「雙耳波差」或「雙耳拍」。</p>
+
+      <div class="binaural-demo">
+        <div class="bd-box">
+          <div class="bd-freq">200<span style="font-size:11px">Hz</span></div>
+          <div class="bd-label">👂 左耳</div>
+        </div>
+        <div class="bd-op">＋</div>
+        <div class="bd-box">
+          <div class="bd-freq">210<span style="font-size:11px">Hz</span></div>
+          <div class="bd-label">👂 右耳</div>
+        </div>
+        <div class="bd-op">→</div>
+        <div class="bd-result">
+          <div class="bd-freq">10<span style="font-size:11px">Hz</span></div>
+          <div class="bd-label">🧠 大腦感知<br>Alpha 波範圍</div>
+        </div>
+      </div>
+
+      <p>如上例：左耳 200Hz + 右耳 210Hz，大腦感知到約 <strong>10Hz 的節律差</strong>，屬於 Alpha 波範圍，常用於輔助放鬆、安定與輕度專注情境。</p>
+      <p style="margin-top:10px;font-size:13.5px;color:var(--text-muted);">📌 由於雙耳需接收不同頻率，<strong style="color:var(--forest)">必須配戴耳機</strong>才能完整體驗雙耳波差效果。單聲道喇叭無法產生此效果。</p>
+    </div>
+  </section>
+
+  <!-- ★ 腦波頻段表 -->
+  <section class="section" id="wavetable">
+    <div class="section-header">
+      <div class="section-eyebrow">頻率對照</div>
+      <h2 class="section-title">五大腦波頻段說明</h2>
+    </div>
+
+    <div class="wave-wrap">
+      <table class="wave-table" aria-label="腦波頻段對照表">
+        <thead>
+          <tr>
+            <th>頻段</th>
+            <th>範圍</th>
+            <th>常見對應情境</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <span class="wave-name wn-delta">δ Delta</span>
+              <span class="wave-hz">Delta 波</span>
+            </td>
+            <td style="white-space:nowrap">0.5 – 4 Hz</td>
+            <td>深度休息、睡前放鬆、助眠引導</td>
+          </tr>
+          <tr>
+            <td>
+              <span class="wave-name wn-theta">θ Theta</span>
+              <span class="wave-hz">Theta 波</span>
+            </td>
+            <td style="white-space:nowrap">4 – 8 Hz</td>
+            <td>冥想、放空沈澱、創作靈感醞釀</td>
+          </tr>
+          <tr>
+            <td>
+              <span class="wave-name wn-alpha">α Alpha</span>
+              <span class="wave-hz">Alpha 波</span>
+            </td>
+            <td style="white-space:nowrap">8 – 12 Hz</td>
+            <td>放鬆安定、情緒舒緩、輕度專注</td>
+          </tr>
+          <tr>
+            <td>
+              <span class="wave-name wn-beta">β Beta</span>
+              <span class="wave-hz">Beta 波</span>
+            </td>
+            <td style="white-space:nowrap">13 – 30 Hz</td>
+            <td>思考工作、學習記憶、語言邏輯處理</td>
+          </tr>
+          <tr>
+            <td>
+              <span class="wave-name wn-gamma">γ Gamma</span>
+              <span class="wave-hz">Gamma 波</span>
+            </td>
+            <td style="white-space:nowrap">30+ Hz</td>
+            <td>高階認知、資訊整合、高度清醒感知</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="wave-note">
+        💡 <strong>每個人對頻率的感受存在個別差異</strong>，以上情境為一般參考，請以你實際的身心感受為主要依據。效果因人而異，無法保證特定結果。
+      </div>
+    </div>
+  </section>
+
+  <!-- ★ 情境推薦 -->
+  <section class="section" id="scenarios">
+    <div class="section-header">
+      <div class="section-eyebrow">個人化應用</div>
+      <h2 class="section-title">選擇你的情境</h2>
+    </div>
+    <div class="scenario-grid" id="scenarioGrid"></div>
+    <p id="sc-last-hint" style="font-size:12.5px;color:var(--text-muted);margin-top:10px;display:none;">
+      📌 上次選擇的情境已自動恢復
+    </p>
+  </section>
+
+  <!-- ★ LINE 使用流程 -->
+  <section class="section" id="line-flow">
+    <div class="section-header">
+      <div class="section-eyebrow">使用方式</div>
+      <h2 class="section-title">如何在 LINE 裡使用？</h2>
+    </div>
+    <div class="line-steps-wrap">
+      <div class="line-steps" id="lineSteps"></div>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#line-link" id="lineBtn">
+          💬 前往 LINE 官方帳號
+        </a>
+        <button class="btn btn-outline btn-sm" id="copyBtn" onclick="copyReminder()">
+          📋 複製使用提醒
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ★ FAQ -->
+  <section class="section pb-40" id="faq">
+    <div class="section-header">
+      <div class="section-eyebrow">常見問題</div>
+      <h2 class="section-title">Q&A｜你可能想問的</h2>
+    </div>
+    <div class="faq-list" id="faqList"></div>
+  </section>
+
+</div><!-- /container -->
+</main>
+
+<!-- 免責聲明 -->
+<div class="disclaimer-section">
+  <div class="disclaimer-inner">
+    <div class="disclaimer-title">
+      ⚖️ 免責聲明
+    </div>
+    <p class="disclaimer-body">
+      本服務為<strong>身心放鬆與自我照顧輔助工具</strong>，非醫療診斷、治療或處方。所有內容僅供個人參考，不構成任何醫療建議。<br>
+      如有身心疾病、癲癇、嚴重睡眠障礙、精神疾患，或目前正在接受醫療治療，<strong>請務必先諮詢專業醫療人員</strong>，不可自行以本服務替代醫師診療或藥物治療。<br>
+      本頁面所述腦波音頻體驗效果因人而異，無法保證特定結果。使用前請確認自身健康狀況適合聆聽。
+    </p>
+  </div>
+</div>
+
+<footer>
+  <p>腦波調頻音樂 Q&A 說明頁 &nbsp;|&nbsp; 幸福健康陪伴系統</p>
+  <p style="margin-top:5px;">© 2025 &nbsp;·&nbsp; 非醫療產品 &nbsp;·&nbsp; 本頁面僅供教育與自我照顧參考</p>
+</footer>
+
+<!-- Toast -->
+<div id="toast" role="alert" aria-live="polite">✅ 已複製到剪貼簿</div>
+
+<!-- ══════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ─── 情境資料 ─── */
+const SCENARIOS = [
+  {
+    id: 'sleep',
+    emoji: '🌙',
+    emojiStyle: 'background:linear-gradient(135deg,#3d5a7a,#5b7fa6)',
+    title: '睡眠放鬆',
+    subtitle: '讓身心準備進入休息模式',
+    wave: 'Delta（δ）0.5–4Hz',
+    waveColor: '#4e7db5',
+    waveChip: '#dde8f5',
+    time: '建議 20–45 分鐘，睡前使用',
+    desc: '適合準備入睡前，在舒適臥姿下聆聽。搭配昏暗燈光與舒適溫度，有助進入深層休息準備狀態。',
+    caution: '請勿在疲勞駕駛或需要保持清醒的情況下使用。如有嚴重睡眠障礙請先諮詢醫師。'
+  },
+  {
+    id: 'relax',
+    emoji: '🍃',
+    emojiStyle: 'background:linear-gradient(135deg,#3a6642,#6a9470)',
+    title: '焦慮舒壓',
+    subtitle: '協助從緊繃狀態回到安定',
+    wave: 'Alpha（α）8–12Hz',
+    waveColor: '#3a6642',
+    waveChip: '#e2ede4',
+    time: '建議 15–30 分鐘',
+    desc: '適合感到緊張、壓力大或情緒起伏時。找個安靜角落，閉眼聆聽，讓呼吸自然緩慢下來。',
+    caution: '此為輔助放鬆工具，無法取代心理諮商或醫療協助。若焦慮持續嚴重，請尋求專業支持。'
+  },
+  {
+    id: 'focus',
+    emoji: '📚',
+    emojiStyle: 'background:linear-gradient(135deg,#7a5830,#c07a35)',
+    title: '深度專注',
+    subtitle: '支持進入高效工作與學習狀態',
+    wave: 'Beta（β）13–30Hz',
+    waveColor: '#c07a35',
+    waveChip: '#faecd8',
+    time: '建議 25–50 分鐘，配合番茄鐘工作法',
+    desc: '適合需要閱讀、寫作、分析或學習的工作階段。音量調至不干擾思考的輕柔程度效果最佳。',
+    caution: '部分人使用 Beta 波後會感到較為活躍，避免在睡前一小時內使用。'
+  },
+  {
+    id: 'mood',
+    emoji: '💛',
+    emojiStyle: 'background:linear-gradient(135deg,#8a6a30,#c8a84b)',
+    title: '情緒低潮陪伴',
+    subtitle: '在情緒波動時給自己一點溫柔的陪伴',
+    wave: 'Theta（θ）4–8Hz',
+    waveColor: '#7b5ea8',
+    waveChip: '#ede8f5',
+    time: '建議 20–30 分鐘，隨感受調整',
+    desc: '適合情緒低落、感到孤獨或需要內在沈澱時。以舒緩的 Theta 節律陪伴自己，允許感受自然流動。',
+    caution: '若情緒持續低落超過兩週或影響日常生活，請尋求心理或醫療專業支持。本工具無法替代諮商。'
+  },
+  {
+    id: 'parent',
+    emoji: '🌱',
+    emojiStyle: 'background:linear-gradient(135deg,#2d5a35,#4a7550)',
+    title: '家長冷靜模式',
+    subtitle: '在親子壓力中找回自己的節奏',
+    wave: 'Alpha（α）8–12Hz',
+    waveColor: '#3a6642',
+    waveChip: '#e2ede4',
+    time: '建議 10–20 分鐘，趁孩子休息時使用',
+    desc: '適合親子衝突後、長時間照顧疲憊時，短暫為自己補充能量。身心穩定的照顧者，才能給出穩定的陪伴。',
+    caution: '請確保孩子在安全環境下再進行聆聽。若育兒壓力持續累積，建議尋求家庭支持資源。'
+  }
+];
+
+/* ─── LINE 流程資料 ─── */
+const LINE_STEPS = [
+  { num: 1, title: '加入 LINE 官方帳號', desc: '掃描 QR Code 或搜尋帳號名稱，點擊「加入好友」完成加入' },
+  { num: 2, title: '選擇目前狀態', desc: '從選單告訴系統你現在的感受：想放鬆、需要專注、情緒起伏、睡前準備…' },
+  { num: 3, title: '系統推薦音頻', desc: '根據你的狀態，系統推薦最適合的腦波音頻類型與播放連結' },
+  { num: 4, title: '戴上耳機開始播放', desc: '使用耳機（左右耳需分開），在舒適環境中聆聽。建議先調低音量再慢慢調整' },
+  { num: 5, title: '完成後回饋感受', desc: '聆聽結束後，簡單告訴系統這次的體驗：有幫助、無感、或有特別的感受' },
+  { num: 6, title: '系統越來越了解你', desc: '每一次的使用紀錄與回饋，都幫助系統在下次給出更貼近你需求的建議' }
+];
+
+/* ─── FAQ 資料 ─── */
+const FAQ_DATA = [
+  {
+    q: '什麼是腦波調頻音樂？',
+    a: '腦波調頻音樂是將特定聽覺節律融入背景音樂中，透過聲音引導聽覺感知，輔助使用者進入放鬆、安定或專注等不同身心狀態的音頻內容。它是一種自我照顧的聲音工具，適合日常使用。'
+  },
+  {
+    q: '什麼是雙耳波差技術？',
+    a: '雙耳波差（Binaural Beats）是指：左右耳各自接收到兩個略有差異的純音頻率時，大腦會自動感知出兩者之間的差值節律。例如左耳 200Hz、右耳 210Hz，大腦感知約 10Hz 的節律波動。這是一種正常的聽覺感知現象，非特殊儀器或外力介入。'
+  },
+  {
+    q: '雙耳波差是怎麼產生的？',
+    a: '雙耳波差由大腦自然產生，不需要額外設備。關鍵在於兩耳分別接收<strong>不同頻率</strong>的純音，大腦在處理這兩個訊號時，會感知到兩頻率的差值作為一種「跳動節律」。這個節律落在何種腦波範圍，取決於左右耳的頻率差距設計。'
+  },
+  {
+    q: '為什麼建議戴耳機？',
+    a: '雙耳波差的原理是左右耳各自接收不同頻率，因此<strong>必須使用具有左右聲道分離的耳機</strong>（有線或無線均可）。使用喇叭播放時，左右耳都會同時接收到兩個頻率混合後的聲音，無法產生雙耳波差效果。',
+    safe: '建議使用一般頭戴式或入耳式耳機，音量控制在舒適範圍，勿過大。'
+  },
+  {
+    q: 'Alpha、Theta、Delta、Beta 分別適合什麼情境？',
+    a: `<span class="inline-tag">δ Delta 0.5–4Hz</span> 深度休息、睡前引導放鬆<br>
+      <span class="inline-tag">θ Theta 4–8Hz</span> 冥想、放空、創作前沈澱<br>
+      <span class="inline-tag">α Alpha 8–12Hz</span> 放鬆安定、情緒調節、輕度專注<br>
+      <span class="inline-tag">β Beta 13–30Hz</span> 專注思考、工作、學習<br>
+      <span class="inline-tag">γ Gamma 30+Hz</span> 高階認知、資訊整合<br>
+      <br>以上為一般參考情境，每個人感受不同，建議親身體驗後調整。`
+  },
+  {
+    q: '睡前放鬆適合哪一種頻率？',
+    a: '睡前放鬆通常建議從 <span class="inline-tag">α Alpha（8–12Hz）</span>開始，協助身心由清醒狀態緩緩安定；若希望進入更深層的休息準備，可嘗試 <span class="inline-tag">δ Delta（0.5–4Hz）</span>。建議在舒適臥姿下、燈光昏暗環境中使用。'
+  },
+  {
+    q: '焦慮緊繃時適合哪一種音頻？',
+    a: '焦慮或緊繃狀態下，建議優先嘗試 <span class="inline-tag">α Alpha（8–12Hz）</span>，有助輔助身心從高度激動緩緩回到安定感。若需要更深層的沈澱，可嘗試 <span class="inline-tag">θ Theta（4–8Hz）</span>。',
+    caution: '此為輔助放鬆工具，不可取代心理諮商或精神醫療。若焦慮嚴重或持續，請尋求專業協助。'
+  },
+  {
+    q: '專注工作時適合哪一種音頻？',
+    a: '需要思考、閱讀或處理事務時，建議嘗試 <span class="inline-tag">β Beta（13–30Hz）</span>，有助支持大腦維持活躍清醒的工作狀態。音量建議輕柔，作為背景音使用。'
+  },
+  {
+    q: '聽多久比較適合？',
+    a: '初次使用建議從 <strong>15–20 分鐘</strong>開始，觀察自身感受後再決定是否延長。一般使用時間約 20–45 分鐘，不建議連續數小時不中斷聆聽。',
+    safe: '請以自身舒適感為準，若感到不適（頭暈、煩躁、耳鳴等）請立即停止。'
+  },
+  {
+    q: '每天都可以聽嗎？',
+    a: '可以作為日常輔助工具定期使用，多數人每天聆聽 1–2 次無明顯問題。建議觀察自身反應，若有長期不適請停止並諮詢醫師。不必強迫自己每天固定聽，以感受舒適為優先。'
+  },
+  {
+    q: '小孩可以聽嗎？',
+    a: '目前針對兒童的研究資料有限。若考慮讓兒童使用，<strong>建議先諮詢兒科醫師</strong>。幼小兒童的聽覺系統仍在發育，需謹慎評估使用方式與時間。',
+    caution: '不建議在未經醫師建議的情況下，讓嬰幼兒長時間使用腦波音頻。'
+  },
+  {
+    q: '孕婦可以聽嗎？',
+    a: '目前缺乏針對孕婦使用腦波音頻的充分研究資料。如有興趣使用，<strong>請務必先諮詢婦產科醫師</strong>，依個人身體狀況評估後再決定。',
+    caution: '孕婦健康狀況因人而異，請以醫師建議為優先，本服務無法給予醫療判斷。'
+  },
+  {
+    q: '開車或操作機械時可以聽嗎？',
+    a: '🚫 <strong>絕對不建議</strong>。部分頻段（如 Delta、Theta）具有引導放鬆甚至嗜睡的效果，在需要高度注意力的活動中使用，可能造成危險。',
+    caution: '開車、騎車、操作機械、或任何需要集中注意力的活動時，請勿使用腦波音頻。'
+  },
+  {
+    q: '有癲癇或腦部疾病的人可以聽嗎？',
+    a: '有癲癇病史、腦部疾病或正在接受神經醫療的人，<strong>請務必先諮詢主治醫師</strong>，確認是否適合使用後再決定。請勿自行嘗試。',
+    caution: '本服務不適合未經醫師評估的癲癇患者使用。安全優先。'
+  },
+  {
+    q: '聽了沒感覺正常嗎？',
+    a: '完全正常。雙耳波差的感知因人而異，部分人對頻率變化較不敏感，或需要多次嘗試才能感受到差異。「沒感覺」不代表無效或有問題，也不代表必須繼續強迫自己使用。',
+    safe: '建議在安靜的環境中、使用舒適耳機、閉眼放鬆地試聽。若多次嘗試仍無感，可換用其他放鬆方式，沒有強迫自己的必要。'
+  },
+  {
+    q: '這是醫療產品嗎？',
+    a: '不是。腦波調頻音樂是<strong>身心放鬆的輔助工具</strong>，不是醫療器材或醫療服務。本服務未經醫療主管機關核准為醫療用途，不可作為疾病診斷、治療或預防之依據。'
+  },
+  {
+    q: '可以取代醫生或藥物嗎？',
+    a: '🚫 <strong>不可以</strong>。本服務無法取代任何醫療診斷、治療或藥物。若你正在接受醫療治療，請遵循醫師指示，不可自行停藥或以本工具替代醫療照護。',
+    caution: '如有任何身心健康疑慮，請諮詢合格醫療人員。本工具是補充性的自我照顧選項，不是醫療替代品。'
+  },
+  {
+    q: '如何搭配 LINE Bot 使用？',
+    a: '加入我們的 LINE 官方帳號後，你可以在對話中告知目前的身心狀態，系統會根據你的狀態推薦適合的音頻類型與播放連結。使用後可以回傳感受，幫助系統更了解你的需求。詳細步驟請參考頁面中的「如何在 LINE 裡使用」區塊。'
+  },
+  {
+    q: '如何回饋我的感受，讓系統更了解我？',
+    a: '每次聆聽結束後，可在 LINE 對話中選擇或輸入這次的體驗感受，例如：「很放鬆」、「沒什麼感覺」、「有點不習慣」等。系統會記錄你的回饋，作為下次推薦的參考依據，讓建議越來越貼近你的需求。'
+  },
+  {
+    q: '免費版和進階版可以怎麼設計？',
+    a: `一般規劃方向可參考：<br><br>
+      <span class="inline-tag">免費版</span> 基本情境推薦 · 精選音頻試聽 · 每日一則放鬆引導<br><br>
+      <span class="inline-tag">進階版</span> 完整音頻庫 · 個人化記錄與趨勢分析 · 專屬情緒陪伴對話 · 優先客服支援<br><br>
+      實際方案依系統規劃而定，詳情請參考 LINE 帳號內的最新說明。`
+  }
+];
+
+/* ══════════════════════
+   渲染：情境卡片
+══════════════════════ */
+function renderScenarios() {
+  const grid = document.getElementById('scenarioGrid');
+  const saved = localStorage.getItem('hsc_last_scenario');
+
+  SCENARIOS.forEach((sc, i) => {
+    const card = document.createElement('div');
+    card.className = 'sc-card card' + (saved === sc.id ? ' sc-active' : '');
+    card.dataset.scId = sc.id;
+    card.innerHTML = `
+      <div class="sc-header">
+        <div class="sc-emoji" style="${sc.emojiStyle}">${sc.emoji}</div>
+        <div class="sc-head-text">
+          <h3>${sc.title}</h3>
+          <p>${sc.subtitle}</p>
+        </div>
+        <div class="sc-chevron">▾</div>
+      </div>
+      <div class="sc-body">
+        <div class="sc-body-inner">
+          <div class="sc-row">
+            <span class="sc-tag sc-tag-wave">建議頻段</span>
+            <span class="sc-val">
+              <span class="wave-chip" style="background:${sc.waveChip};color:${sc.waveColor}">${sc.wave}</span>
+            </span>
+          </div>
+          <div class="sc-row">
+            <span class="sc-tag sc-tag-time">聆聽時間</span>
+            <span class="sc-val">${sc.time}</span>
+          </div>
+          <div class="sc-row" style="margin-bottom:0">
+            <span class="sc-tag sc-tag-wave">情境說明</span>
+            <span class="sc-val">${sc.desc}</span>
+          </div>
+          <div class="faq-caution" style="margin-top:12px">⚠️ ${sc.caution}</div>
+        </div>
+      </div>`;
+
+    // 若是上次選的，展開
+    if (saved === sc.id) {
+      const body = card.querySelector('.sc-body');
+      body.style.maxHeight = '600px';
+      document.getElementById('sc-last-hint').style.display = '';
+    }
+
+    card.addEventListener('click', () => toggleScenario(card, sc.id));
+    grid.appendChild(card);
+  });
+}
+
+function toggleScenario(card, id) {
+  const isActive = card.classList.contains('sc-active');
+  // 關所有
+  document.querySelectorAll('.sc-card').forEach(c => {
+    c.classList.remove('sc-active');
+    c.querySelector('.sc-body').style.maxHeight = '';
+  });
+  // 若原本未開，則開啟
+  if (!isActive) {
+    card.classList.add('sc-active');
+    const body = card.querySelector('.sc-body');
+    body.style.maxHeight = body.scrollHeight + 60 + 'px';
+    localStorage.setItem('hsc_last_scenario', id);
+  } else {
+    localStorage.removeItem('hsc_last_scenario');
+  }
+}
+
+/* ══════════════════════
+   渲染：LINE 流程
+══════════════════════ */
+function renderLineSteps() {
+  const wrap = document.getElementById('lineSteps');
+  LINE_STEPS.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'ls-item';
+    div.innerHTML = `
+      <div class="ls-num">${s.num}</div>
+      <div class="ls-content">
+        <h4>${s.title}</h4>
+        <p>${s.desc}</p>
+      </div>`;
+    wrap.appendChild(div);
+  });
+}
+
+/* ══════════════════════
+   渲染：FAQ
+══════════════════════ */
+function renderFAQ() {
+  const list = document.getElementById('faqList');
+  FAQ_DATA.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'faq-item';
+    const safeBlock = item.safe ? `<div class="faq-safe">✅ ${item.safe}</div>` : '';
+    const cautionBlock = item.caution ? `<div class="faq-caution">⚠️ ${item.caution}</div>` : '';
+
+    div.innerHTML = `
+      <button class="faq-btn" aria-expanded="false">
+        <span class="faq-q-num">${i + 1}</span>
+        <span class="faq-q-text">${item.q}</span>
+        <span class="faq-toggle" aria-hidden="true">+</span>
+      </button>
+      <div class="faq-answer" role="region">
+        <div class="faq-answer-inner">
+          ${item.a}
+          ${safeBlock}
+          ${cautionBlock}
+        </div>
+      </div>`;
+
+    const btn = div.querySelector('.faq-btn');
+    btn.addEventListener('click', () => toggleFAQ(div, btn));
+    list.appendChild(div);
+  });
+}
+
+function toggleFAQ(item, btn) {
+  const isOpen = item.classList.contains('faq-open');
+  // 關所有（可改為允許多開，看需求）
+  document.querySelectorAll('.faq-item.faq-open').forEach(el => {
+    el.classList.remove('faq-open');
+    el.querySelector('.faq-answer').style.maxHeight = '';
+    el.querySelector('.faq-btn').setAttribute('aria-expanded', 'false');
+  });
+  if (!isOpen) {
+    item.classList.add('faq-open');
+    const answer = item.querySelector('.faq-answer');
+    answer.style.maxHeight = answer.scrollHeight + 'px';
+    btn.setAttribute('aria-expanded', 'true');
+    // scroll 讓問題露出來（避免被 sticky nav 遮住）
+    setTimeout(() => {
+      const top = item.getBoundingClientRect().top + window.scrollY - 70;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }, 100);
+  }
+}
+
+/* ══════════════════════
+   複製提醒
+══════════════════════ */
+const COPY_TEXT = `【腦波調頻音樂使用提醒】
+✅ 請使用耳機（左右聲道分離）
+✅ 選擇安靜舒適的環境
+✅ 音量調至舒適程度
+✅ 避免在開車、操作機械時使用
+✅ 初次建議從 15–20 分鐘開始
+✅ 聽後回饋感受，讓系統更了解你
+
+⚠️ 本工具為輔助放鬆，非醫療產品。
+如有健康疑慮請先諮詢醫師。`;
+
+function copyReminder() {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(COPY_TEXT).then(showToast);
+  } else {
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = COPY_TEXT;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(); } catch(e) {}
+    document.body.removeChild(ta);
+  }
+}
+
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ══════════════════════
+   INIT
+══════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  renderScenarios();
+  renderLineSteps();
+  renderFAQ();
+});
+</script>
+</body>
+</html>
